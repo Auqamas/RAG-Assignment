@@ -1,0 +1,118 @@
+# RAG Assignments 03 and 04
+
+Complete Retrieval-Augmented Generation project for The University of Lahore.
+
+Assignment 03 stores document chunks as vectors in Astra DB and retrieves the top 3 matches for a question. Assignment 04 adds Groq answer generation and a Flask chatbot that can be deployed on PythonAnywhere.
+
+## System flow
+
+HTML page → Flask `/ask` API → question embedding → Astra DB top 3 chunks → Groq LLM (`openai/gpt-oss-120b`) → answer and sources on the page.
+
+## Project layout
+
+```
+Assignment3&4/
+  app.py                 Flask routes
+  ingest.py              Load, chunk, embed, and store documents
+  rag.py                 Retrieve chunks and generate answers
+  embeddings.py          Local all-MiniLM-L6-v2 embeddings
+  data/                  Three original text files
+  templates/index.html   Chatbot frontend
+  requirements.txt
+  .env                   Private credentials
+  .env.example
+  .gitignore
+  README.md
+```
+
+## Setup
+
+1. Keep the Astra DB database and `course_docs` collection from Assignment 03.
+2. Create a Groq API key at [console.groq.com/keys](https://console.groq.com/keys).
+3. Put the Astra endpoint, Astra token, and Groq key in `.env`:
+
+```
+ASTRA_DB_API_ENDPOINT=https://....apps.astra.datastax.com
+ASTRA_DB_APPLICATION_TOKEN=AstraCS:...
+GROQ_API_KEY=gsk_...
+```
+
+## Install
+
+```
+pip install -r requirements.txt
+```
+
+## Run locally
+
+Ingest documents once, or again after editing the text files:
+
+```
+python ingest.py
+```
+
+Test retrieval and generation in the terminal:
+
+```
+python rag.py What attendance is required before the final examination?
+```
+
+Start the chatbot:
+
+```
+python app.py
+```
+
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000).
+
+Suggested local tests:
+
+- three document-related questions
+- one unrelated question
+- an empty question
+
+## API
+
+`POST /ask`
+
+Request:
+
+```json
+{"question": "What are the library rules?"}
+```
+
+Response:
+
+```json
+{"answer": "...", "sources": ["library_rules.txt"]}
+```
+
+## PythonAnywhere deployment
+
+1. Upload a ZIP of the project without `.env` and without `venv`.
+2. Extract it in your home directory.
+3. Create a virtualenv with Python 3.10 or newer and install `requirements.txt`.
+4. Create a private `.env` on the server with Astra and Groq credentials.
+5. Add a Manual configuration web app.
+6. Set Source code to `/home/USERNAME/rag-assignment` and Virtualenv to `/home/USERNAME/.virtualenvs/rag-env`.
+7. Use this WSGI file, replacing `USERNAME`:
+
+```python
+import sys
+from dotenv import load_dotenv
+
+path = "/home/USERNAME/rag-assignment"
+sys.path.insert(0, path)
+load_dotenv(path + "/.env")
+from app import app as application
+```
+
+8. Reload the web app and open `https://USERNAME.pythonanywhere.com`.
+
+Free hosting may block some outbound domains or limit RAM for the embedding model. If deployment fails, keep the local demo and the error evidence.
+
+## Notes
+
+- Embeddings use the local `all-MiniLM-L6-v2` model.
+- Answers are generated only from retrieved context.
+- Never put real API keys in the submission ZIP.

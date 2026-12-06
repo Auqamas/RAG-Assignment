@@ -1,0 +1,15 @@
+Sample Library Rules
+
+This document is original sample material for the Artificial Intelligence assignment. It lists library rules that a retrieval system should return when a student asks about borrowing, fines, or study rooms.
+
+The sample university library is in the Learning Resource Centre, opposite the Faculty of Information Technology. Opening hours are 8:00 in the morning to 8:00 in the evening, Monday to Thursday. On Friday the library closes at 5:00 in the afternoon. The library is closed on Saturday and Sunday, except during the two-week examination period, when it opens on Saturday from 9:00 in the morning to 2:00 in the afternoon. A valid student identity card is required at the entrance gate. Visitors may read inside the library only when a staff member signs them in, and visitors cannot borrow books.
+
+A student may borrow four books at one time. The normal loan period is fourteen days. A book can be renewed once for another fourteen days if no other student has reserved it. Renewal is done at the circulation desk or through the library page on the student portal. Reference books, dictionaries, thesis copies, and the latest issue of a journal cannot be borrowed. Those items have a red label on the spine and must be read inside the library. A student who needs a chapter from a reference book may ask the desk to scan up to twenty pages for personal study.
+
+The late fine is Rs. 20 for each book for each day after the due date. Fines are calculated by the library system and must be paid before the student borrows again. If a book is more than thirty days overdue, the library blocks the student card and sends a message to the department. A lost book is charged at the current replacement price plus a Rs. 200 processing fee. The student may instead supply a new copy of the same edition and still pay the processing fee.
+
+The ground floor is a quiet study area. Group talk is not allowed there. Group discussion rooms are on the first floor, and a group of three to six students may book a room for two hours. Bookings are made at the desk and can be held for only one slot per group each day. Mobile phones must stay on silent mode in every part of the library. Food and open drinks are not allowed. A student may bring a bottle of water with a closed cap. Bags are left in the rack beside the entrance, and the library is not responsible for valuables left in bags.
+
+Computers in the digital corner are for catalogue search and academic reading only. A session lasts one hour when other students are waiting. Printing costs Rs. 5 per page for black and white and Rs. 15 per page for colour. Students must not download films, games, or software that is not required for a course. The librarian can ask a student to end a session that breaks these rules.
+
+During examinations, course teachers may place recommended books on the reserve shelf behind the circulation desk. A reserve book is issued for three hours and cannot leave the library. These rules are sample text written for the retrieval assignment and should be treated as practice data, not as the official library handbook.

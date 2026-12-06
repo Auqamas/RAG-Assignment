@@ -1,0 +1,5 @@
+flask
+astrapy
+groq
+sentence-transformers
+python-dotenv
