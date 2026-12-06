@@ -5,12 +5,13 @@ from pathlib import Path
 from astrapy import DataAPIClient
 from dotenv import load_dotenv
 
-from embeddings import embed_texts, require_env
+from embeddings import TASK_DOCUMENT, embed_texts, require_env
 
 CHUNK_WORDS = 150
 OVERLAP_WORDS = 20
 DATA_DIR = Path(__file__).resolve().parent / "data"
-COLLECTION_NAME = "course_docs"
+# Keep the original MiniLM collection (course_docs) untouched.
+COLLECTION_NAME = "course_docs_gemini"
 
 
 def chunk_text(text, chunk_words=CHUNK_WORDS, overlap_words=OVERLAP_WORDS):
@@ -83,7 +84,7 @@ def main():
     for source_name, text in documents:
         chunks = chunk_text(text)
         print(f"{source_name}: {len(text.split())} words, {len(chunks)} chunks")
-        vectors = embed_texts(chunks)
+        vectors = embed_texts(chunks, task_type=TASK_DOCUMENT)
         store_chunks(collection, source_name, chunks, vectors)
         total += len(chunks)
         print(f"Stored {len(chunks)} chunks from {source_name}")

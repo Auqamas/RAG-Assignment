@@ -1,40 +1,22 @@
-"""Local embeddings with sentence-transformers.
+"""Gemini API embeddings for cloud-friendly deployment.
 
-The model is all-MiniLM-L6-v2. Each text becomes a 384-number vector.
+Uses gemini-embedding-001 with 768 dimensions.
+Documents use RETRIEVAL_DOCUMENT and queries use RETRIEVAL_QUERY.
 """
 
+import math
 import os
 
-from sentence_transformers import SentenceTransformer
+from dotenv import load_dotenv
+from google import genai
+from google.genai import types
 
-MODEL_ID = "all-MiniLM-L6-v2"
-EMBEDDING_DIMENSIONS = 384
+MODEL_ID = "gemini-embedding-001"
+EMBEDDING_DIMENSIONS = 768
+TASK_DOCUMENT = "RETRIEVAL_DOCUMENT"
+TASK_QUERY = "RETRIEVAL_QUERY"
 
-_model = None
-
-
-def get_model():
-    """Load the embedding model once and reuse it."""
-    global _model
-    if _model is None:
-        print(f"Loading local model {MODEL_ID}...")
-        _model = SentenceTransformer(MODEL_ID)
-    return _model
-
-
-def embed_texts(texts):
-    """Return one 384-number vector for each text."""
-    vectors = get_model().encode(list(texts), normalize_embeddings=True)
-    result = []
-    for vector in vectors:
-        values = vector.tolist()
-        if len(values) != EMBEDDING_DIMENSIONS:
-            raise RuntimeError(
-                f"Expected a {EMBEDDING_DIMENSIONS}-dimension embedding "
-                f"from {MODEL_ID}, but received {len(values)} numbers."
-            )
-        result.append(values)
-    return result
+_client = None
 
 
 def require_env(name):
@@ -44,3 +26,58 @@ def require_env(name):
             f"{name} is not set. Copy .env.example to .env and fill in the value."
         )
     return value
+
+
+def get_client():
+    """Create one Gemini client and reuse it."""
+    global _client
+    if _client is None:
+        load_dotenv()
+        _client = genai.Client(api_key=require_env("GEMINI_API_KEY"))
+    return _client
+
+
+def _l2_normalize(values):
+    """Normalize truncated Gemini embeddings for cosine search."""
+    norm = math.sqrt(sum(value * value for value in values))
+    if norm == 0:
+        return list(values)
+    return [value / norm for value in values]
+
+
+def embed_texts(texts, task_type=TASK_DOCUMENT, batch_size=16):
+    """Return one 768-number vector for each text using Gemini."""
+    texts = list(texts)
+    if not texts:
+        return []
+
+    client = get_client()
+    vectors = []
+
+    for start in range(0, len(texts), batch_size):
+        batch = texts[start : start + batch_size]
+        response = client.models.embed_content(
+            model=MODEL_ID,
+            contents=batch,
+            config=types.EmbedContentConfig(
+                task_type=task_type,
+                output_dimensionality=EMBEDDING_DIMENSIONS,
+            ),
+        )
+
+        if not response.embeddings or len(response.embeddings) != len(batch):
+            raise RuntimeError(
+                "Gemini returned an unexpected number of embeddings "
+                f"for task_type={task_type}."
+            )
+
+        for embedding in response.embeddings:
+            values = list(embedding.values)
+            if len(values) != EMBEDDING_DIMENSIONS:
+                raise RuntimeError(
+                    f"Expected a {EMBEDDING_DIMENSIONS}-dimension embedding "
+                    f"from {MODEL_ID}, but received {len(values)} numbers."
+                )
+            vectors.append(_l2_normalize(values))
+
+    return vectors

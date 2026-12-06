@@ -6,7 +6,7 @@ import sys
 from dotenv import load_dotenv
 from groq import Groq
 
-from embeddings import embed_texts, require_env
+from embeddings import TASK_QUERY, embed_texts, require_env
 from ingest import connect_collection
 
 GROQ_MODEL = "openai/gpt-oss-120b"
@@ -89,7 +89,7 @@ def retrieve_chunks(question, limit=3):
     """Embed the question and return the nearest chunks from Astra DB."""
     load_dotenv()
     collection = connect_collection()
-    question_vector = embed_texts([question])[0]
+    question_vector = embed_texts([question], task_type=TASK_QUERY)[0]
 
     matches = collection.find(
         sort={"$vector": question_vector},
