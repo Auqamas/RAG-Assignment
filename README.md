@@ -1,4 +1,4 @@
-# RAG Assignments 03 and 04
+# RAG Assignments 04
 
 Complete Retrieval-Augmented Generation project for The University of Lahore.
 
